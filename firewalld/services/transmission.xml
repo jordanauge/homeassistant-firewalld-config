@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Transmission</short>
+  <description>Transmission torrent client. RECOMMENDED: Use Home Assistant Ingress or VPN-only access.</description>
+  <port port="9091" protocol="tcp"/>
+</service>

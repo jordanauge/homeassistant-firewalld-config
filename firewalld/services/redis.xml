@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Redis</short>
+  <description>Redis in-memory data store. NEVER expose to network!</description>
+  <port port="6379" protocol="tcp"/>
+  <!-- 
+    metadata:
+      category: internal
+      criticality: critical
+      ingress_available: no
+      requires_auth: optional
+      default_action: never_expose
+      security_notes: CRITICAL - Should ONLY be accessible via Docker networks or 127.0.0.1 binding. Use 'ports: ["127.0.0.1:6379:6379"]' in docker-compose.
+  -->
+</service>

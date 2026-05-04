@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<zone>
+  <short>Public</short>
+  <description>For use in public areas. Only selected incoming connections are accepted.</description>
+  
+  <!-- Essential services -->
+  <service name="ssh"/>
+  <service name="dhcpv6-client"/>
+  
+  <!-- HTTPS for reverse proxy (if used) -->
+  <port port="443" protocol="tcp"/>
+  
+  <!-- Rate limiting on SSH -->
+  <rule family="ipv4">
+    <service name="ssh"/>
+    <accept>
+      <limit value="3/m"/>
+    </accept>
+  </rule>
+  
+  <forward/>
+</zone>

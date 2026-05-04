@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Doods</short>
+  <description>Doods object detection service. Should only be accessed by Home Assistant internally.</description>
+  <port port="8080" protocol="tcp"/>
+</service>

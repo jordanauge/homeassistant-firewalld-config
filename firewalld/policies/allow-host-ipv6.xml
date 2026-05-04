@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policy target="CONTINUE">
+  <short>Allow Host IPv6</short>
+  <description>Allows IPv6 traffic from host to all zones. Required for IPv6 connectivity.</description>
+  <ingress-zone name="HOST"/>
+</policy>

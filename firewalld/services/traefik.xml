@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Traefik</short>
+  <description>Traefik reverse proxy dashboard</description>
+  <port port="8080" protocol="tcp"/>
+  <port port="80" protocol="tcp"/>
+  <port port="443" protocol="tcp"/>
+  <!-- 
+    metadata:
+      category: proxy
+      criticality: high
+      ingress_available: no
+      requires_auth: optional
+      default_action: selective
+      security_notes: Port 80/443 for public services OK. Dashboard (8080) should be VPN-only or disabled.
+  -->
+</service>

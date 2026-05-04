@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Node-RED</short>
+  <description>Node-RED flow-based automation platform</description>
+  <port port="1880" protocol="tcp"/>
+  <!-- 
+    metadata:
+      category: automation
+      criticality: high
+      ingress_available: yes
+      requires_auth: yes
+      default_action: comment
+      security_notes: Use Home Assistant Ingress. Direct exposure allows arbitrary code execution.
+  -->
+</service>

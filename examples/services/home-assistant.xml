@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Home Assistant</short>
+  <description>Home Assistant home automation platform web interface</description>
+  <port port="8123" protocol="tcp"/>
+</service>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<zone target="ACCEPT">
+  <short>Trusted (Cloud Setup)</short>
+  <description>Trusted networks for CLOUD/VPS deployment. VPN-only access recommended.</description>
+  
+  <!-- 
+    CLOUD SETUP CONFIGURATION:
+    - NO local network trusted (server is on internet)
+    - VPN-only access recommended
+    - Specific IPs for emergency access
+    - Good for: Cloud VPS, seedbox, remote server
+    - Security: Zero-trust, explicit whitelisting only
+  -->
+  
+  <!-- ============================================ -->
+  <!-- VPN SUBNET (Recommended for Cloud)           -->
+  <!-- ============================================ -->
+  
+  <!-- WireGuard VPN subnet - RECOMMENDED -->
+  <!-- <source address="VPN_SUBNET/24"/> -->
+  <!-- Example: <source address="10.8.0.0/24"/> -->
+  
+  <!-- OpenVPN subnet -->
+  <!-- <source address="VPN_SUBNET_ALT/24"/> -->
+  <!-- Example: <source address="10.9.0.0/24"/> -->
+  
+  <!-- ============================================ -->
+  <!-- EMERGENCY ACCESS IPs (Use with caution)      -->
+  <!-- ============================================ -->
+  
+  <!-- Office static IP -->
+  <!-- <source address="REMOTE_IP_1"/> -->
+  
+  <!-- Home static IP (if you have one) -->
+  <!-- <source address="REMOTE_IP_2"/> -->
+  
+  <!-- 
+    WARNING: Static IPs can change!
+    - ISP may rotate your IP
+    - You may lose access
+    - VPN is MUCH more reliable
+  -->
+  
+  <!-- ============================================ -->
+  <!-- TRUSTED MANAGEMENT SUBNET (Optional)         -->
+  <!-- ============================================ -->
+  
+  <!-- Management VLAN or private subnet -->
+  <!-- <source address="172.16.10.0/24"/> -->
+  
+</zone>

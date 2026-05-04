@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Portainer</short>
+  <description>Portainer Docker management UI</description>
+  <port port="9000" protocol="tcp"/>
+  <port port="9443" protocol="tcp"/>
+  <!-- 
+    metadata:
+      category: management
+      criticality: critical
+      ingress_available: no
+      requires_auth: yes
+      default_action: comment
+      security_notes: CRITICAL - Full Docker control. Use VPN ONLY. Never expose to internet.
+  -->
+</service>

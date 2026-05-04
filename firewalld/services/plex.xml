@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Plex Media Server</short>
+  <description>Plex Media Server for streaming movies, TV shows, music, and photos.</description>
+  <port port="32400" protocol="tcp"/>
+  <!-- 
+    metadata:
+      category: media
+      criticality: low
+      ingress_available: no
+      requires_auth: yes
+      default_action: comment
+      security_notes: Remote access should use Plex's built-in authentication or VPN
+  -->
+</service>

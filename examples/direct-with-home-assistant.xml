@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<direct>
+  <!-- Example configuration with Home Assistant service enabled -->
+  
+  <!-- Chain definitions (required) -->
+  <chain ipv="ipv4" table="filter" chain="DOCKER"/>
+  <chain ipv="ipv4" table="filter" chain="DOCKER-USER"/>
+  <chain ipv="ipv4" table="filter" chain="DOCKER-ISOLATION-STAGE-1"/>
+  <chain ipv="ipv4" table="filter" chain="DOCKER-ISOLATION-STAGE-2"/>
+  <chain ipv="ipv4" table="nat" chain="DOCKER"/>
+  <chain ipv="ipv4" table="nat" chain="DOCKER-INGRESS"/>
+  <chain ipv="ipv4" table="nat" chain="DOCKER-BLOCK"/>
+  
+  <chain ipv="ipv6" table="filter" chain="DOCKER"/>
+  <chain ipv="ipv6" table="filter" chain="DOCKER-USER"/>
+  <chain ipv="ipv6" table="nat" chain="DOCKER"/>
+  <chain ipv="ipv6" table="nat" chain="DOCKER-BLOCK"/>
+  
+  <!-- Intercept PREROUTING -->
+  <rule ipv="ipv4" table="nat" chain="PREROUTING" priority="0">
+    -m addrtype --dst-type LOCAL -j DOCKER-BLOCK
+  </rule>
+  
+  <rule ipv="ipv6" table="nat" chain="PREROUTING" priority="0">
+    -m addrtype --dst-type LOCAL -j DOCKER-BLOCK
+  </rule>
+  
+  <!-- 
+    Home Assistant on port 8123
+    Allowed from local network 192.168.1.0/24 only
+    Rate limited to 20 requests per minute
+  -->
+  
+  <!-- Set rate limit counter -->
+  <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="100">
+    -s 192.168.1.0/24 -p tcp -m tcp --dport 8123 
+    -m state --state NEW -m recent --set --name HA_LIMIT
+  </rule>
+  
+  <!-- Log rate limit violations -->
+  <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="101">
+    -s 192.168.1.0/24 -p tcp -m tcp --dport 8123 
+    -m state --state NEW -m recent --update --seconds 60 --hitcount 20 --name HA_LIMIT 
+    -j LOG --log-prefix "HA_RATE_LIMIT: "
+  </rule>
+  
+  <!-- Drop rate limit violations -->
+  <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="102">
+    -s 192.168.1.0/24 -p tcp -m tcp --dport 8123 
+    -m state --state NEW -m recent --update --seconds 60 --hitcount 20 --name HA_LIMIT 
+    -j DROP
+  </rule>
+  
+  <!-- Allow if not rate limited -->
+  <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="103">
+    -s 192.168.1.0/24 -p tcp -m tcp --dport 8123 -j DOCKER
+  </rule>
+  
+  <!-- Log and block all other attempts -->
+  <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="9000">
+    -p tcp -m multiport --dports 1024:65535 
+    -m limit --limit 5/min 
+    -j LOG --log-prefix "DOCKER_EXTERNAL_BLOCKED: " --log-level 4
+  </rule>
+  
+  <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="9001">
+    -j RETURN
+  </rule>
+  
+  <rule ipv="ipv6" table="nat" chain="DOCKER-BLOCK" priority="9000">
+    -j RETURN
+  </rule>
+  
+  <!-- DOCKER-USER chain -->
+  <rule ipv="ipv4" table="filter" chain="DOCKER-USER" priority="0">
+    -m state --state ESTABLISHED,RELATED -j ACCEPT
+  </rule>
+  
+  <rule ipv="ipv4" table="filter" chain="DOCKER-USER" priority="1">
+    -i docker0 -o docker0 -j DROP
+  </rule>
+  
+  <rule ipv="ipv4" table="filter" chain="DOCKER-USER" priority="9999">
+    -j RETURN
+  </rule>
+  
+  <!-- Hairpin NAT -->
+  <rule ipv="ipv4" table="nat" chain="POSTROUTING" priority="0">
+    -s 172.30.32.0/23 -d 172.30.32.0/23 -j MASQUERADE
+  </rule>
+</direct>

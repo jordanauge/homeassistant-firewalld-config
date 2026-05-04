@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policy target="ACCEPT">
+  <short>Allow Docker Forwarding</short>
+  <description>Allows forwarding of packets from Docker containers to external networks. Required for container internet access.</description>
+  <ingress-zone name="docker"/>
+  <egress-zone name="ANY"/>
+</policy>

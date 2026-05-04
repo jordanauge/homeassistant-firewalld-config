@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Uptime Kuma</short>
+  <description>Uptime Kuma self-hosted monitoring tool</description>
+  <port port="3001" protocol="tcp"/>
+  <!-- 
+    metadata:
+      category: monitoring
+      criticality: low
+      ingress_available: yes
+      requires_auth: yes
+      default_action: comment
+      security_notes: Can expose for status page. Use authentication or VPN for admin.
+  -->
+</service>

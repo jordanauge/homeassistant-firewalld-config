@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Jellyfin</short>
+  <description>Jellyfin media server - Free software alternative to Plex/Emby</description>
+  <port port="8096" protocol="tcp"/>
+  <!-- 
+    metadata:
+      category: media
+      criticality: low
+      ingress_available: yes
+      requires_auth: yes
+      default_action: comment
+      security_notes: Use reverse proxy with HTTPS or VPN for remote access
+  -->
+</service>

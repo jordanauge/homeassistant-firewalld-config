@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Vaultwarden</short>
+  <description>Vaultwarden (Bitwarden) password manager</description>
+  <port port="8087" protocol="tcp"/>
+  <!-- 
+    metadata:
+      category: security
+      criticality: critical
+      ingress_available: no
+      requires_auth: yes
+      default_action: comment
+      security_notes: CRITICAL - Password vault. Use HTTPS + VPN or reverse proxy with fail2ban.
+  -->
+</service>

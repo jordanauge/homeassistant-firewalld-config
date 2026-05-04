@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Ombi</short>
+  <description>Ombi media request system. RECOMMENDED: Use reverse proxy with authentication.</description>
+  <port port="3579" protocol="tcp"/>
+</service>

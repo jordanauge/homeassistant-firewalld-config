@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Flood</short>
+  <description>Flood torrent client UI. RECOMMENDED: Use Home Assistant Ingress or VPN-only access.</description>
+  <port port="3000" protocol="tcp"/>
+</service>

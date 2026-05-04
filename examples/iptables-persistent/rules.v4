@@ -1,0 +1,69 @@
+# IPv4 Bootstrap Rules for Home Assistant Firewall
+# These rules are loaded BEFORE firewalld starts
+# They provide critical protection in case firewalld fails to start
+
+*nat
+:PREROUTING ACCEPT [0:0]
+:INPUT ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+:POSTROUTING ACCEPT [0:0]
+
+# Create DOCKER-BLOCK chain for bootstrap protection
+:DOCKER-BLOCK - [0:0]
+
+# Intercept traffic before Docker rules (if Docker loads first)
+-A PREROUTING -m addrtype --dst-type LOCAL -j DOCKER-BLOCK
+
+# ============================================
+# CRITICAL SERVICES BOOTSTRAP
+# ============================================
+
+# Home Assistant (8123) - CUSTOMIZE LOCAL_NETWORK/24
+# Rate limiting: Max 100 connections per source IP
+-A DOCKER-BLOCK -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 8123 -m connlimit --connlimit-above 100 --connlimit-mask 32 -j DROP
+-A DOCKER-BLOCK -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 8123 -j RETURN
+
+# SSH (22) - Emergency access (if exposed)
+# UNCOMMENT ONLY IF YOU NEED EXTERNAL SSH ACCESS
+# CRITICAL: Change 22 to your SSH port if using non-standard
+# -A DOCKER-BLOCK -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 22 -m recent --name ssh_limit --set
+# -A DOCKER-BLOCK -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 22 -m recent --name ssh_limit --update --seconds 3600 --hitcount 10 -j DROP
+# -A DOCKER-BLOCK -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 22 -j RETURN
+
+# HTTPS (443) - If you run reverse proxy in Docker
+# -A DOCKER-BLOCK -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 443 -m connlimit --connlimit-above 200 --connlimit-mask 32 -j DROP
+# -A DOCKER-BLOCK -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 443 -j RETURN
+
+# ============================================
+# LOGGING AND DEFAULT DROP
+# ============================================
+
+# Log blocked attempts (rate limited)
+-A DOCKER-BLOCK -m limit --limit 10/min --limit-burst 20 -j LOG --log-prefix "BOOTSTRAP-BLOCK-v4: " --log-level 4
+
+# Default: DROP unlisted ports
+-A DOCKER-BLOCK -j DROP
+
+COMMIT
+
+*filter
+:INPUT ACCEPT [0:0]
+:FORWARD ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+
+# Allow established connections
+-A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+
+# Allow loopback
+-A INPUT -i lo -j ACCEPT
+
+# Allow ICMP (ping)
+-A INPUT -p icmp -j ACCEPT
+
+# SSH rate limiting (host-level protection)
+# UNCOMMENT ONLY IF SSH IS EXPOSED
+# -A INPUT -p tcp -m tcp --dport 22 -m recent --name ssh_host --set
+# -A INPUT -p tcp -m tcp --dport 22 -m recent --name ssh_host --update --seconds 3600 --hitcount 10 -j DROP
+# -A INPUT -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW -j ACCEPT
+
+COMMIT

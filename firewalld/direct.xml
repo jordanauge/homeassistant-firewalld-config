@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="utf-8"?>
+<direct>
+  <!-- 
+    Enhanced firewalld configuration for Docker with Home Assistant
+    
+    This configuration provides:
+    - Explicit port whitelisting via DOCKER-BLOCK chain
+    - Source IP filtering for local network access only (CUSTOMIZE LOCAL_NETWORK/24)
+    - Default-deny posture (unlisted ports are blocked)
+    - IPv4 AND IPv6 protection (critical security requirement)
+    - Logging of blocked attempts for forensics
+    - Rate limiting to prevent brute force attacks
+    
+    IMPORTANT: Replace LOCAL_NETWORK/24 with your actual local network range!
+    IMPORTANT: Replace LOCAL_NETWORK_V6/64 with your actual IPv6 network range!
+    
+    IPv6 CRITICAL: All IPv4 rules are mirrored for IPv6. If you disable IPv6,
+    use sysctl to disable it system-wide or attackers can bypass firewall!
+  -->
+  
+  <!-- ============================================ -->
+  <!-- DOCKER CHAINS (IPv4 and IPv6)                -->
+  <!-- ============================================ -->
+  
+  <!-- Docker filter chains - ALL required for Docker 24+ compatibility.
+       Without these declarations, a firewall-cmd --reload or
+       systemctl restart firewalld wipes the chains and Docker can no
+       longer create bridge networks or route container traffic until
+       the Docker daemon itself is restarted. -->
+  <chain ipv="ipv4" table="filter" chain="DOCKER"/>
+  <chain ipv="ipv4" table="filter" chain="DOCKER-USER"/>
+  <chain ipv="ipv4" table="filter" chain="DOCKER-FORWARD"/>
+  <chain ipv="ipv4" table="filter" chain="DOCKER-BRIDGE"/>
+  <chain ipv="ipv4" table="filter" chain="DOCKER-CT"/>
+  <chain ipv="ipv4" table="filter" chain="DOCKER-ISOLATION-STAGE-1"/>
+  <chain ipv="ipv4" table="filter" chain="DOCKER-ISOLATION-STAGE-2"/>
+
+  <!-- Docker nat chains -->
+  <chain ipv="ipv4" table="nat" chain="DOCKER"/>
+  <chain ipv="ipv6" table="filter" chain="DOCKER"/>
+  <chain ipv="ipv6" table="nat" chain="DOCKER"/>
+
+  <!-- Wire Docker chains into FORWARD (recreated on reload) -->
+  <rule ipv="ipv4" table="filter" chain="FORWARD" priority="-1">-j DOCKER-FORWARD</rule>
+  <rule ipv="ipv4" table="filter" chain="FORWARD" priority="-1">-j DOCKER-USER</rule>
+
+  <!-- DOCKER-FORWARD base rules -->
+  <rule ipv="ipv4" table="filter" chain="DOCKER-FORWARD" priority="0">-j DOCKER-ISOLATION-STAGE-1</rule>
+  <rule ipv="ipv4" table="filter" chain="DOCKER-FORWARD" priority="0">-j DOCKER-BRIDGE</rule>
+  <rule ipv="ipv4" table="filter" chain="DOCKER-USER" priority="0">-j RETURN</rule>
+  <rule ipv="ipv4" table="filter" chain="DOCKER-ISOLATION-STAGE-1" priority="0">-j RETURN</rule>
+
+  <!-- Custom chain for Docker port control -->
+  <chain ipv="ipv4" table="nat" chain="DOCKER-BLOCK"/>
+  <chain ipv="ipv6" table="nat" chain="DOCKER-BLOCK"/>
+  
+  <!-- ============================================ -->
+  <!-- PREROUTING INTERCEPTION (IPv4 and IPv6)      -->
+  <!-- ============================================ -->
+  
+  <!-- Intercept PREROUTING before Docker's rules - IPv4 -->
+  <rule ipv="ipv4" table="nat" chain="PREROUTING" priority="0">
+    -m addrtype --dst-type LOCAL -j DOCKER-BLOCK
+  </rule>
+  
+  <!-- Intercept PREROUTING before Docker's rules - IPv6 -->
+  <rule ipv="ipv6" table="nat" chain="PREROUTING" priority="0">
+    -m addrtype --dst-type LOCAL -j DOCKER-BLOCK
+  </rule>
+  
+  <!-- ============================================ -->
+  <!-- CRITICAL SERVICES                            -->
+  <!-- ============================================ -->
+  
+  <!-- Home Assistant UI (8123) - ENABLED BY DEFAULT -->
+  <!-- IPv4: Local network access with rate limiting -->
+  <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 8123 -m connlimit --connlimit-above 100 --connlimit-mask 32 -j DROP
+  </rule>
+  <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 8123 -j DOCKER
+  </rule>
+  
+  <!-- IPv6: Local network access with rate limiting -->
+  <rule ipv="ipv6" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK_V6/64 -p tcp -m tcp --dport 8123 -m connlimit --connlimit-above 100 --connlimit-mask 128 -j DROP
+  </rule>
+  <rule ipv="ipv6" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK_V6/64 -p tcp -m tcp --dport 8123 -j DOCKER
+  </rule>
+  
+  <!-- Zigbee2MQTT UI (32790) - IoT Gateway -->
+  <!-- RECOMMENDED: Use Home Assistant Ingress instead of direct access -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 32790 -j DOCKER
+  </rule> -->
+  
+  <!-- MQTT Broker (1883) - Message Queue -->
+  <!-- Only enable if IoT devices need direct MQTT access (not via HA) -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 1883 -j DOCKER
+  </rule> -->
+  
+  <!-- Node-RED (1880) - Automation Platform -->
+  <!-- RECOMMENDED: Use Home Assistant Ingress for security -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 1880 -j DOCKER
+  </rule> -->
+  
+  <!-- ============================================ -->
+  <!-- MEDIA SERVICES                               -->
+  <!-- RECOMMENDED: Use reverse proxy or VPN        -->
+  <!-- ============================================ -->
+  
+  <!-- Plex Media Server (32400) -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 32400 -j DOCKER
+  </rule> -->
+  
+  <!-- Jellyfin (8096) - Open Source Media Server -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 8096 -j DOCKER
+  </rule> -->
+  
+  <!-- Prowlarr (9696) - Indexer Manager -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 9696 -j DOCKER
+  </rule> -->
+  
+  <!-- Radarr (7878) - Movie Management -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 7878 -j DOCKER
+  </rule> -->
+  
+  <!-- Sonarr (8989) - TV Show Management -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 8989 -j DOCKER
+  </rule> -->
+  
+  <!-- Transmission (9091) - BitTorrent Client -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 9091 -j DOCKER
+  </rule> -->
+  
+  <!-- Flood (3000) - Transmission Web UI -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 3000 -j DOCKER
+  </rule> -->
+  
+  <!-- ============================================ -->
+  <!-- MONITORING & MANAGEMENT                      -->
+  <!-- CRITICAL: Use VPN for management tools       -->
+  <!-- ============================================ -->
+  
+  <!-- Grafana (3001) - Metrics Visualization -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 3001 -j DOCKER
+  </rule> -->
+  
+  <!-- Portainer (9000/9443) - Docker Management -->
+  <!-- WARNING: Full Docker control - VPN ONLY recommended -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 9000 -j DOCKER
+  </rule> -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 9443 -j DOCKER
+  </rule> -->
+  
+  <!-- Uptime Kuma (3001) - Uptime Monitoring -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 3001 -j DOCKER
+  </rule> -->
+  
+  <!-- ============================================ -->
+  <!-- PRODUCTIVITY & STORAGE                       -->
+  <!-- ============================================ -->
+  
+  <!-- Nextcloud (8084) - Cloud Storage -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 8084 -j DOCKER
+  </rule> -->
+  
+  <!-- Vaultwarden (8087) - Password Manager -->
+  <!-- CRITICAL: Use HTTPS + strong authentication -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 8087 -j DOCKER
+  </rule> -->
+  
+  <!-- ============================================ -->
+  <!-- NETWORK SERVICES                             -->
+  <!-- ============================================ -->
+  
+  <!-- AdGuard Home (3000) - DNS Ad Blocker -->
+  <!-- Admin UI - Local/VPN only recommended -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 3000 -j DOCKER
+  </rule> -->
+  
+  <!-- DNS Service (53) - Can be local network -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 53 -j DOCKER
+  </rule> -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p udp -m udp --dport 53 -j DOCKER
+  </rule> -->
+  
+  <!-- ============================================ -->
+  <!-- RSS & CONTENT AGGREGATION                    -->
+  <!-- ============================================ -->
+  
+  <!-- Tiny Tiny RSS (8280) -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 8280 -j DOCKER
+  </rule> -->
+  
+  <!-- FlexGet (5050) - Content Automation -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 5050 -j DOCKER
+  </rule> -->
+  
+  <!-- Ombi (3579) - Content Requests -->
+  <!-- <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="0">
+    -s LOCAL_NETWORK/24 -p tcp -m tcp --dport 3579 -j DOCKER
+  </rule> -->
+  
+  <!-- ============================================ -->
+  <!-- INTERNAL SERVICES - NEVER EXPOSE             -->
+  <!-- Use Docker networks or 127.0.0.1 binding     -->
+  <!-- ============================================ -->
+  
+  <!-- 
+    The following services should ONLY communicate via Docker internal networks.
+    Use docker-compose ports binding to localhost ONLY:
+    
+    ports:
+      - "127.0.0.1:5432:5432"  # PostgreSQL
+      - "127.0.0.1:6379:6379"  # Redis
+      - "127.0.0.1:8080:8080"  # Doods
+    
+    NEVER add these ports to DOCKER-BLOCK rules!
+  -->
+  
+  <!-- PostgreSQL (5432) - Database -->
+  <!-- CRITICAL: Bind to 127.0.0.1 ONLY. Use SSH tunnels for remote access. -->
+  
+  <!-- MySQL/MariaDB (3306) - Database -->
+  <!-- CRITICAL: Bind to 127.0.0.1 ONLY. Use SSH tunnels for remote access. -->
+  
+  <!-- Redis (6379) - Cache/Data Store -->
+  <!-- CRITICAL: Bind to 127.0.0.1 ONLY. No authentication by default! -->
+  
+  <!-- Doods (8080) - Object Detection -->
+  <!-- INTERNAL: Only accessed by Home Assistant via Docker network -->
+  
+  <!-- FlareSolverr (8191) - Cloudflare Bypass -->
+  <!-- INTERNAL: Only accessed by Prowlarr/Jackett via Docker network -->
+  
+  <!-- ============================================ -->
+  <!-- EXAMPLE: Container-to-Container Access       -->
+  <!-- ============================================ -->
+  
+  <!-- 
+    Example docker-compose.yml for container communication:
+    
+    services:
+      homeassistant:
+        networks:
+          - internal
+        environment:
+          DB_HOST: postgres  # Container name, not IP!
+          REDIS_HOST: redis
+      
+      postgres:
+        networks:
+          - internal
+        ports:
+          - "127.0.0.1:5432:5432"  # Host access via localhost ONLY
+      
+      redis:
+        networks:
+          - internal
+        # NO ports exposed to host
+    
+    networks:
+      internal:
+        driver: bridge
+    
+    Result:
+      ✅ Home Assistant → PostgreSQL: Works (same Docker network)
+      ✅ Home Assistant → Redis: Works (same Docker network)
+      ✅ Host → PostgreSQL via 127.0.0.1:5432: Works (localhost binding)
+      ❌ External → PostgreSQL: Blocked (not in direct.xml + DROP rule)
+      ❌ External → Redis: Blocked (not exposed to host at all)
+  -->
+  
+  <!-- ============================================ -->
+  <!-- Default: Log and Drop unlisted ports         -->
+  <!-- ============================================ -->
+  
+  <!-- Log blocked attempts (IPv4) - Rate limited to prevent log spam -->
+  <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="998">
+    -m limit --limit 10/min --limit-burst 20 -j LOG --log-prefix "DOCKER-BLOCK-v4: " --log-level 4
+  </rule>
+  
+  <!-- Log blocked attempts (IPv6) - Rate limited to prevent log spam -->
+  <rule ipv="ipv6" table="nat" chain="DOCKER-BLOCK" priority="998">
+    -m limit --limit 10/min --limit-burst 20 -j LOG --log-prefix "DOCKER-BLOCK-v6: " --log-level 4
+  </rule>
+  
+  <!-- Any port not explicitly allowed above will be dropped -->
+  <!-- This enforces default-deny security posture -->
+  <rule ipv="ipv4" table="nat" chain="DOCKER-BLOCK" priority="999">
+    -j DROP
+  </rule>
+  
+  <rule ipv="ipv6" table="nat" chain="DOCKER-BLOCK" priority="999">
+    -j DROP
+  </rule>
+</direct>

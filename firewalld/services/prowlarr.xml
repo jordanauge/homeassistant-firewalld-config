@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Prowlarr</short>
+  <description>Prowlarr indexer manager. RECOMMENDED: Use Home Assistant Ingress instead of exposing port.</description>
+  <port port="9696" protocol="tcp"/>
+</service>

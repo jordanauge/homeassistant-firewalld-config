@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>PostgreSQL Container</short>
+  <description>PostgreSQL database exposed from container. WARNING: Should ideally be localhost-only. If exposed, restrict to management network.</description>
+  <port port="5432" protocol="tcp"/>
+</service>

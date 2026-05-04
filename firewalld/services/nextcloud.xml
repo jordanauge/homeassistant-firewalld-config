@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Nextcloud</short>
+  <description>Nextcloud self-hosted cloud storage and collaboration</description>
+  <port port="8084" protocol="tcp"/>
+  <port port="443" protocol="tcp"/>
+  <!-- 
+    metadata:
+      category: productivity
+      criticality: medium
+      ingress_available: no
+      requires_auth: yes
+      default_action: comment
+      security_notes: Use reverse proxy with HTTPS. Enable 2FA and brute-force protection.
+  -->
+</service>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Tiny Tiny RSS</short>
+  <description>Tiny Tiny RSS feed reader. RECOMMENDED: Use Home Assistant Ingress instead of exposing port.</description>
+  <port port="8280" protocol="tcp"/>
+</service>

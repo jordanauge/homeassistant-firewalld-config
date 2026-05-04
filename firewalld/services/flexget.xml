@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>FlexGet</short>
+  <description>FlexGet automation tool. RECOMMENDED: Use Home Assistant Ingress instead of exposing port.</description>
+  <port port="5050" protocol="tcp"/>
+</service>

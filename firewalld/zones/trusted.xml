@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<zone target="ACCEPT">
+  <short>Trusted</short>
+  <description>Trusted networks and IPs with full access to all services. Configure based on your deployment type (home or cloud).</description>
+  
+  <!-- 
+    DEPLOYMENT TYPE:
+    - HOME: Use examples/zones/trusted-home.xml (local network trusted)
+    - CLOUD: Use examples/zones/trusted-cloud.xml (VPN-only recommended)
+    
+    Copy the appropriate template and customize for your setup.
+  -->
+  
+  <!-- 
+    SECURITY WARNING:
+    - IPs in this zone have FULL ACCESS to all Docker services
+    - Bypasses source IP filtering in direct.xml
+    - Only add networks/IPs you completely trust
+    - Regularly review and audit trusted sources
+  -->
+  
+  <!-- ============================================ -->
+  <!-- YOUR TRUSTED SOURCES                         -->
+  <!-- Add your trusted IPs/subnets below           -->
+  <!-- ============================================ -->
+  
+  <!-- Example: VPN subnet (RECOMMENDED for cloud) -->
+  <!-- <source address="VPN_SUBNET/24"/> -->
+  
+  <!-- Example: Local network (for home setup) -->
+  <!-- <source address="LOCAL_NETWORK/24"/> -->
+  
+  <!-- Example: Specific trusted IP -->
+  <!-- <source address="REMOTE_IP_1"/> -->
+  
+</zone>

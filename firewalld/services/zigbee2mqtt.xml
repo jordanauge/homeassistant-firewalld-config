@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Zigbee2MQTT</short>
+  <description>Zigbee2MQTT management interface. Should be restricted to internal network or use Home Assistant Ingress.</description>
+  <port port="32790" protocol="tcp"/>
+</service>

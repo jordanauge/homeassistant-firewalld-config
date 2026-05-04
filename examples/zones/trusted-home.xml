@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<zone target="ACCEPT">
+  <short>Trusted (Home Setup)</short>
+  <description>Trusted networks for HOME deployment. Local network has full access.</description>
+  
+  <!-- 
+    HOME SETUP CONFIGURATION:
+    - Local network (192.168.x.0/24) is trusted
+    - All devices on LAN can access services
+    - Good for: Home installations behind NAT
+    - Security: Relies on router firewall + WiFi password
+  -->
+  
+  <!-- ============================================ -->
+  <!-- LOCAL NETWORK (Home Setup)                   -->
+  <!-- ============================================ -->
+  
+  <!-- Your home LAN - CUSTOMIZE THIS! -->
+  <source address="LOCAL_NETWORK/24"/>
+  
+  <!-- Examples of common home networks: -->
+  <!-- <source address="192.168.1.0/24"/> -->
+  <!-- <source address="192.168.0.0/24"/> -->
+  <!-- <source address="10.0.0.0/24"/> -->
+  
+  <!-- ============================================ -->
+  <!-- VPN ACCESS (Optional)                        -->
+  <!-- ============================================ -->
+  
+  <!-- WireGuard VPN subnet (if you have VPN) -->
+  <!-- <source address="VPN_SUBNET/24"/> -->
+  
+  <!-- ============================================ -->
+  <!-- TRUSTED DEVICES (Optional)                   -->
+  <!-- ============================================ -->
+  
+  <!-- Specific trusted devices outside LAN -->
+  <!-- <source address="ADMIN_WORKSTATION"/> -->
+  <!-- <source address="FAMILY_PHONE_IP"/> -->
+  
+</zone>

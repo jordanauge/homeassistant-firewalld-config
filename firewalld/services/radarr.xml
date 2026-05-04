@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Radarr</short>
+  <description>Radarr movie manager. RECOMMENDED: Use Home Assistant Ingress instead of exposing port.</description>
+  <port port="7878" protocol="tcp"/>
+</service>

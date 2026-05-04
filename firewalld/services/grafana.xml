@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Grafana</short>
+  <description>Grafana monitoring and visualization platform. Provides dashboards for metrics, logs, and analytics.</description>
+  <port port="3001" protocol="tcp"/>
+  <!-- 
+    metadata:
+      category: monitoring
+      criticality: medium
+      ingress_available: yes
+      requires_auth: yes
+      default_action: comment
+      security_notes: Use Home Assistant Ingress or VPN. Avoid direct internet exposure.
+  -->
+</service>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>AdGuard Home</short>
+  <description>AdGuard Home network-wide ad blocker and DNS server</description>
+  <port port="3000" protocol="tcp"/>
+  <port port="53" protocol="tcp"/>
+  <port port="53" protocol="udp"/>
+  <port port="853" protocol="tcp"/>
+  <!-- 
+    metadata:
+      category: dns
+      criticality: medium
+      ingress_available: no
+      requires_auth: yes
+      default_action: comment
+      security_notes: Admin UI (3000) should be local/VPN only. DNS (53) can be local network.
+  -->
+</service>

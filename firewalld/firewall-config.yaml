@@ -1,0 +1,80 @@
+# Firewall Configuration Schema
+# This YAML file describes the firewall setup in a more human-readable format
+# It can be used as input for the UI or automation tools
+
+firewall:
+  default_zone: public
+  log_denied: all
+
+zones:
+  public:
+    description: "Internet-facing zone with minimal access"
+    target: default
+    interfaces:
+      - eth0
+    services:
+      - ssh:
+          rate_limit: "3/minute"
+      - dhcpv6-client
+    ports:
+      - 443/tcp # HTTPS for reverse proxy (optional)
+
+  docker:
+    description: "Docker container network zone with explicit rules"
+    target: DROP
+    interfaces:
+      - docker0
+      - hassio
+    services:
+      - dns
+    rules:
+      - allow_same_subnet:
+          source: 172.30.32.0/23
+          destination: 172.30.32.0/23
+
+  trusted:
+    description: "Fully trusted devices and users"
+    target: ACCEPT
+    sources: [] # Add trusted IPs here
+
+users:
+  # Define authorized users with their associated IP addresses
+  # Format: username: [list of IPs or ranges]
+  # Example:
+  # admin:
+  #   - 192.168.1.100
+  #   - 192.168.1.101
+  # family_member:
+  #   - 192.168.1.150/32
+
+services:
+  # Define services exposed through Docker
+  # Format: service_name: {port, protocol, allowed_sources, rate_limit}
+  # Example:
+  # home_automation:
+  #   port: 8123
+  #   protocol: tcp
+  #   allowed_zones: [trusted]
+  #   allowed_sources: [192.168.1.0/24]
+  #   rate_limit: 20/minute
+  #   description: "Home Assistant web interface"
+
+  # zigbee_frontend:
+  #   port: 32790
+  #   protocol: tcp
+  #   allowed_zones: [trusted]
+  #   allowed_sources: [192.168.1.0/24]
+  #   rate_limit: 10/minute
+  #   description: "Zigbee2MQTT management interface"
+
+network_ranges:
+  local_network: LOCAL_NETWORK/24 # Replace with your network (e.g., 192.168.1.0/24)
+  docker_network: DOCKER_NETWORK/CIDR # Will be detected automatically
+  hassio_supervisor: SUPERVISOR_IP # Will be detected automatically
+
+security_policies:
+  enable_ipv6: false
+  enable_rate_limiting: true
+  enable_logging: true
+  log_blocked_attempts: true
+  inter_container_isolation: true

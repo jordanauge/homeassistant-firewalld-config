@@ -1,0 +1,14 @@
+[Unit]
+Description=Restart Docker when firewalld restarts (restores per-bridge iptables rules)
+Documentation=https://github.com/jordanauge/homeassistant-firewalld-config
+After=firewalld.service
+PartOf=firewalld.service
+
+[Service]
+Type=oneshot
+# Try to restart Docker; if Docker is not running, do nothing (try-restart)
+ExecStart=/bin/systemctl try-restart docker.service
+RemainAfterExit=yes
+
+[Install]
+WantedBy=firewalld.service

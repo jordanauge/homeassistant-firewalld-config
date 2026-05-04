@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>FlareSolverr</short>
+  <description>FlareSolverr proxy for bypassing Cloudflare. Should only be accessed by Prowlarr/Jackett internally.</description>
+  <port port="8191" protocol="tcp"/>
+</service>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>MQTT</short>
+  <description>MQTT broker for IoT devices. Should be restricted to internal network only.</description>
+  <port port="1883" protocol="tcp"/>
+</service>
