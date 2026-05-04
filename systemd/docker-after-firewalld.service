@@ -6,8 +6,9 @@ PartOf=firewalld.service
 
 [Service]
 Type=oneshot
-# Try to restart Docker; if Docker is not running, do nothing (try-restart)
-ExecStart=/bin/systemctl try-restart docker.service
+# --no-block avoids a systemd deadlock: systemd waits for this oneshot to
+# finish, but systemctl itself would wait for systemd — causing a hang.
+ExecStart=/bin/systemctl try-restart --no-block docker.service
 RemainAfterExit=yes
 
 [Install]
